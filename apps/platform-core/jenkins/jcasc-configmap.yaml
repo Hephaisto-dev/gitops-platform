@@ -6,9 +6,8 @@ metadata:
 data:
   jenkins.yaml: |
     jenkins:
-      mode: NORMAL
-      numExecutors: 2
-      systemMessage: "Platform Core GitOps Bootstrap"
+      numExecutors: 0
+      mode: EXCLUSIVE
       remotingSecurity:
         enabled: true
       clouds:
@@ -82,18 +81,18 @@ data:
                           capabilities:
                             drop:
                               - ALL
-      security:
-        apiToken:
-          creationOfLegacyTokenEnabled: false
-          tokenGenerationOnCreationEnabled: false
-          usageStatisticsEnabled: true
-        contentSecurityPolicy:
-          enforce: false
-        cps:
-          hideSandbox: false
-        scriptApproval:
-          forceSandbox: false
-      unclassified:
-        location:
-          adminAddress: "nobody@nowhere"
-          url: "http://jenkins.platform-core.svc.cluster.local:8080/"
+    security:
+      apiToken:
+        creationOfLegacyTokenEnabled: false
+        tokenGenerationOnCreationEnabled: false
+        usageStatisticsEnabled: true
+      contentSecurityPolicy:
+        enforce: false
+      cps:
+        hideSandbox: false
+      scriptApproval:
+        forceSandbox: false
+    unclassified:
+      location:
+        adminAddress: "nobody@nowhere"
+        url: "http://jenkins.platform-core.svc.cluster.local:8080/"
