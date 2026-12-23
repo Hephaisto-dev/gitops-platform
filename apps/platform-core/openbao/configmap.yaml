@@ -1,0 +1,21 @@
+iapiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openbao-config
+  namespace: platform-core
+data:
+  config.hcl: |
+    ui = true
+
+    cluster_addr = "http://openbao-0.openbao.platform-core.svc.cluster.local:8201"
+    api_addr     = "http://openbao-0.openbao.platform-core.svc.cluster.local:8200"
+
+    storage "raft" {
+      path    = "/openbao/file"
+      node_id = "openbao-0"
+    }
+
+    listener "tcp" {
+      address     = "0.0.0.0:8200"
+      tls_disable = true
+    }

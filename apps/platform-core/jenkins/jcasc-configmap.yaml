@@ -1,0 +1,99 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jenkins-jcasc
+  namespace: platform-core
+data:
+  jenkins.yaml: |
+    jenkins:
+      mode: NORMAL
+      numExecutors: 2
+      systemMessage: "Platform Core GitOps Bootstrap"
+      remotingSecurity:
+        enabled: true
+      clouds:
+        - kubernetes:
+            name: "tenant-alpha"
+            serverUrl: "https://kubernetes.default.svc"
+            namespace: "tenant-alpha"
+            jenkinsUrl: "http://jenkins.platform-core.svc.cluster.local:8080/"
+            webSocket: true
+            usageRestricted: true
+            containerCapStr: "10"
+            activeContainers: true
+            restrictedPssSecurityContext: true
+            garbageCollection:
+              timeout: 300
+            podLabels:
+              - key: "app"
+                value: "jenkins-agent"
+            templates:
+              - id: "fe530184-69ff-4b65-9208-3317d2af3236"
+                name: "alpha-runner"
+                namespace: "tenant-alpha"
+                label: "alpha-runner"
+                agentContainer: "jnlp"
+                serviceAccount: "jenkins-agent-alpha"
+                runAsUser: "1000"
+                runAsGroup: "1000"
+                yamlMergeStrategy: "merge"
+                containers:
+                  - name: "jnlp"
+                    image: "jenkins/inbound-agent:latest-jdk25"
+                    workingDir: "/home/jenkins/agent"
+                    runAsUser: "1000"
+                    runAsGroup: "1000"
+                    livenessProbe:
+                      failureThreshold: 0
+                      initialDelaySeconds: 0
+                      periodSeconds: 0
+                      successThreshold: 0
+                      timeoutSeconds: 0
+                envVars:
+                  - envVar:
+                      key: "BAO_ADDR"
+                      value: "http://openbao.platform-core.svc.cluster.local:8200"
+                  - envVar:
+                      key: "NEXUS_URL"
+                      value: "http://nexus.platform-core.svc.cluster.local:8081"
+                yaml: |
+                  apiVersion: v1
+                  kind: Pod
+                  metadata:
+                    labels:
+                      app: jenkins-agent
+                  spec:
+                    enableServiceLinks: false
+                    automountServiceAccountToken: false
+                    securityContext:
+                      runAsNonRoot: true
+                      runAsUser: 1000
+                      runAsGroup: 1000
+                      fsGroup: 1000
+                      seccompProfile:
+                        type: RuntimeDefault
+                    containers:
+                      - name: jnlp
+                        securityContext:
+                          allowPrivilegeEscalation: false
+                          runAsNonRoot: true
+                          runAsUser: 1000
+                          runAsGroup: 1000
+                          capabilities:
+                            drop:
+                              - ALL
+      security:
+        apiToken:
+          creationOfLegacyTokenEnabled: false
+          tokenGenerationOnCreationEnabled: false
+          usageStatisticsEnabled: true
+        contentSecurityPolicy:
+          enforce: false
+        cps:
+          hideSandbox: false
+        scriptApproval:
+          forceSandbox: false
+      unclassified:
+        location:
+          adminAddress: "nobody@nowhere"
+          url: "http://jenkins.platform-core.svc.cluster.local:8080/"
