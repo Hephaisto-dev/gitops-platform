@@ -14,6 +14,7 @@ spec:
       labels:
         app: jenkins
     spec:
+      serviceAccountName: jenkins
       enableServiceLinks: false
       automountServiceAccountToken: false
       securityContext:
@@ -53,10 +54,19 @@ spec:
             - name: jcasc-config
               mountPath: /var/jenkins_home/casc_configs
               readOnly: true
+            - name: kube-api-token
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
       volumes:
         - name: jcasc-config
           configMap:
             name: jenkins-jcasc
+        - name: kube-api-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  expirationSeconds: 3600
+                  path: token
   volumeClaimTemplates:
     - metadata:
         name: jenkins-home
